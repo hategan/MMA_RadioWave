@@ -20,17 +20,15 @@ class OctopusServerCommunicator:
         client = Client()
         self.cluster_topic = f'{client.namespace}.{self.cluster_id}'
         self.run_topic = f'{client.namespace}.{self.run_id}'
-        self.dcall(client.create_topic, self.cluster_id)
-        self.dcall(client.create_topic, self.run_id)
+        client.create_topic(self.cluster_id)
+        client.create_topic(self.run_id)
 
-        self.cluster_producer = KafkaProducer(self.cluster_topic)
+        self.cluster_producer = KafkaProducer()
         self.cluster_consumer = KafkaConsumer(self.cluster_topic, enable_auto_commit=True,
                                               auto_offset_reset='latest')
-
-    def dcall(self, c, *args):
-        response = c(*args)
-        if 'status' in response and response['status'] != 'success':
-            raise RuntimeError(response['message'])
+        # The first poll looks up the end of the topic, which takes kafka-python 3 longer. Do it
+        # now, since a site can reply sooner than that.
+        self.cluster_consumer.poll(timeout_ms=2000)
 
     def send_to_cluster(self, data: Dict[str, object], flush: bool = False) -> None:
         self.cluster_producer.send(self.cluster_topic, data)
@@ -70,5 +68,5 @@ class OctopusServerCommunicator:
 
     def run_collect(self, time_ms: int = 0) -> Generator[Dict[Any, Any], None, None]:
         run_consumer = KafkaConsumer(self.run_topic, enable_auto_commit=True,
-                                     auto_offset_reset='latest')
+                                     auto_offset_reset='earliest')
         yield from self._collect(run_consumer, time_ms)

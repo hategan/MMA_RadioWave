@@ -29,15 +29,10 @@ class OctopusClientCommunicator:
 
         self.client = Client()
         self.cluster_topic = f'{self.client.namespace}.{self.cluster_id}'
-        self.dcall(self.client.create_topic, self.cluster_id)
-        self.cluster_producer = KafkaProducer(self.cluster_topic)
+        self.client.create_topic(self.cluster_id)
+        self.cluster_producer = KafkaProducer()
         self.cluster_consumer = KafkaConsumer(self.cluster_topic, enable_auto_commit=True,
                                               auto_offset_reset='latest')
-
-    def dcall(self, c, *args):
-        response = c(*args)
-        if 'status' in response and response['status'] != 'success':
-            raise RuntimeError(response['message'])
 
     def send_to_cluster(self, data: Dict[str, object], flush: bool = True) -> None:
         self.cluster_producer.send(self.cluster_topic, data)
@@ -71,7 +66,7 @@ class OctopusClientCommunicator:
 
     def add_run(self, run_id: str) -> None:
         run_topic = f'{self.client.namespace}.{run_id}'
-        producer = KafkaProducer(run_topic)
+        producer = KafkaProducer()
         with self.lock:
             self.run_topics[run_id] = run_topic
             self.run_producers[run_id] = producer

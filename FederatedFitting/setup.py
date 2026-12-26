@@ -40,7 +40,7 @@ setuptools.setup(
         "numpy",  #installing specific version after pip install .
         # "torch",  #installing specific version after pip install .
         "omegaconf",
-        "diaspora-event-sdk[kafka-python]",
+        "diaspora-event-sdk>=0.6",
         # "lalsuite", installing using conda (refer apptainer defination file) before pip install . setup.py
         "boto3",
         "botocore",

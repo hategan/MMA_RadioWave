@@ -8,6 +8,6 @@ emcee
 torch
 pandas
 corner
-diaspora_event_sdk
+diaspora_event_sdk>=0.6
 blosc
 fiestaEM
